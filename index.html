@@ -358,10 +358,14 @@ body{background:var(--bg);font-family:'Zen Kaku Gothic New',sans-serif;color:var
           専用の <a href="tegaki.html" target="_blank" rel="noopener" style="color:var(--gd);font-weight:700">📄 手書き用紙</a> を使うと読み取り精度が上がります。<br>
           <span style="color:var(--gd)">コツ：真上から・明るい場所で・1枚ずつ撮影</span>
         </div>
-        <label class="btn-save btn-green" style="font-size:13px;padding:12px;margin-bottom:0;display:block;text-align:center;cursor:pointer">
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <a href="tegaki.html?print=lunch" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:10px 4px;border-radius:8px;background:var(--gd);color:#fff;font-weight:700;font-size:12px;text-decoration:none">☀ ランチ用紙を印刷</a>
+          <a href="tegaki.html?print=dinner" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:10px 4px;border-radius:8px;background:var(--nd);color:#fff;font-weight:700;font-size:12px;text-decoration:none">🌙 ディナー用紙を印刷</a>
+        </div>
+        <button type="button" class="btn-save btn-green" style="font-size:13px;padding:12px;margin-bottom:0;display:block;width:100%;text-align:center;cursor:pointer" onclick="pickOcrPhoto('input')">
           📷 撮影 / 写真を選ぶ
-          <input type="file" accept="image/*" style="display:none" onchange="startOcr(this,'input')">
-        </label>
+        </button>
+        <input type="file" id="ocr-file-input" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0" onchange="startOcr(this,'input')">
         <div id="ocr-status" style="font-size:12px;font-weight:700;color:var(--gd);line-height:1.7;margin-top:8px;min-height:18px"></div>
       </div>
     </div>
@@ -688,6 +692,12 @@ function sendFeedback(){
 // ═══════════════════════════════════
 // 📷 手書き読み取り（AI / Gemini via GAS）
 // ═══════════════════════════════════
+// 📷ボタン → ファイル選択を開く（iPhoneのホーム画面アプリでも確実に動く方式）
+function pickOcrPhoto(target){
+  const el = document.getElementById(target === 'edit' ? 'edit-ocr-file-input' : 'ocr-file-input');
+  if(el) el.click();
+}
+
 function toggleOcrBox(prefix){
   const body = document.getElementById(prefix + '-body');
   const arrow = document.getElementById(prefix + '-arrow');
@@ -756,12 +766,13 @@ function pollOcr(job, target, statusEl, tries){
       const d = json && json.data;
       if(json.ok && d && d.status === 'done'){
         const dishes = Array.isArray(d.dishes) ? d.dishes : [];
-        if(dishes.length === 0){
+        const meat = Array.isArray(d.meat) ? d.meat : [];
+        if(dishes.length === 0 && meat.length === 0){
           statusEl.textContent = '⚠️ 料理を読み取れませんでした。明るい場所で真上から撮り直してみてください。';
           return;
         }
-        if(target === 'edit') fillOcrEdit(dishes, statusEl);
-        else fillOcrInput(dishes, statusEl);
+        if(target === 'edit') fillOcrEdit(dishes, meat, statusEl);
+        else fillOcrInput(dishes, meat, statusEl);
         return;
       }
       if(json.ok && d && d.status === 'error'){
@@ -774,7 +785,7 @@ function pollOcr(job, target, statusEl, tries){
 }
 
 // 読み取り結果を入力タブの各皿へ
-function fillOcrInput(dishes, statusEl){
+function fillOcrInput(dishes, meat, statusEl){
   const cards = [...document.querySelectorAll('#inp-dishes .dish-card')];
   let i = 0, filled = 0;
   cards.forEach(card => {
@@ -793,11 +804,29 @@ function fillOcrInput(dishes, statusEl){
     updateDishHead(`hd-${key}`, (d.name||'').trim());
     i++; filled++;
   });
-  finishOcr(statusEl, filled, dishes.length, false);
+  const meatFilled = fillOcrMeat(meat, 'i');
+  finishOcr(statusEl, filled, dishes.length, false, meatFilled);
+}
+
+// 肉料理セレクト4択を充填（prefix: 'i'=入力タブ / 'e'=編集画面）
+function fillOcrMeat(meat, prefix){
+  let n = 0;
+  (meat || []).slice(0, 4).forEach((m, mi) => {
+    if(!m) return;
+    const nmEl = document.getElementById(`${prefix}-m${mi+1}nm`);
+    if(!nmEl) return;
+    const set = (sfx, val) => {
+      const el = document.getElementById(`${prefix}-m${mi+1}${sfx}`);
+      if(el){ el.value = (val||'').trim(); autoResize(el); }
+    };
+    set('nm', m.name); set('ig', m.ingredient); set('mt', m.method); set('sc', m.sauce);
+    if((m.name||'').trim() || (m.ingredient||'').trim()) n++;
+  });
+  return n;
 }
 
 // 読み取り結果を編集画面の各皿へ
-function fillOcrEdit(dishes, statusEl){
+function fillOcrEdit(dishes, meat, statusEl){
   if(!editingId) return;
   const r = loadStore().find(x => x.id === editingId);
   if(!r) return;
@@ -823,15 +852,18 @@ function fillOcrEdit(dishes, statusEl){
     if(ttl) ttl.textContent = (d.name||'').trim() || '料理';
     i++; filled++;
   });
-  finishOcr(statusEl, filled, dishes.length, true);
+  const meatFilled = fillOcrMeat(meat, 'e');
+  finishOcr(statusEl, filled, dishes.length, true, meatFilled);
 }
 
-function finishOcr(statusEl, filled, total, isEdit){
-  if(filled === 0){
+function finishOcr(statusEl, filled, total, isEdit, meatFilled){
+  meatFilled = meatFilled || 0;
+  if(filled === 0 && meatFilled === 0){
     statusEl.textContent = '⚠️ 振り分け先の皿が見つかりませんでした。';
     return;
   }
-  let msg = `✅ ${filled}皿に読み取り結果を入れました`;
+  let msg = filled > 0 ? `✅ ${filled}皿に読み取り結果を入れました` : '✅ 読み取りました';
+  if(meatFilled > 0) msg += `（肉料理セレクト${meatFilled}件も入力）`;
   if(total > filled){
     msg += isEdit
       ? `（${total - filled}品は皿が足りず未反映。＋皿を追加して再撮影してください）`
@@ -1125,6 +1157,7 @@ const lunchDishDefs=[
   {type:'normal',    key:'d4',   label:'料理'},
   {type:'normal',    key:'d5',   label:'料理'},
   {type:'normal',    key:'d6',   label:'料理'},
+  {type:'meat',      key:'meat', label:'肉料理セレクト', sub:'4種類から選択'},
 ];
 const dinnerDishDefs=[
   {type:'normal',    key:'d1',   label:'料理'},
@@ -2187,9 +2220,9 @@ function openEdit(id){
   document.getElementById('edit-modal-title').textContent =
     `✏️ ${dateStr} ${isL ? 'ランチ' : isT ? 'オードブル' : 'ディナー'}`;
 
-  // ディナーのみ：肉料理セレクトがない場合は自動追加（古いデータ対応）
+  // ランチ・ディナー：肉料理セレクトがない場合は自動追加（古いデータ対応）
   // ※ オードブル（takeout）には追加しない
-  if(r.mode === 'dinner'){
+  if(r.mode === 'dinner' || r.mode === 'lunch'){
     const hasMeat = r.dishes.some(d =>
       d.isMeat || d.key==='meat' || d.name==='肉料理セレクト'
     );
@@ -2277,10 +2310,14 @@ function openEdit(id){
         紙に書いた献立を撮影すると、AIが読み取って各皿に自動で入ります。<br>
         専用の <a href="tegaki.html" target="_blank" rel="noopener" style="color:var(--gd);font-weight:700">📄 手書き用紙</a> を使うと読み取り精度が上がります。
       </div>
-      <label class="btn-save btn-green" style="font-size:13px;padding:12px;margin-bottom:0;display:block;text-align:center;cursor:pointer">
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <a href="tegaki.html?print=lunch" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:10px 4px;border-radius:8px;background:var(--gd);color:#fff;font-weight:700;font-size:12px;text-decoration:none">☀ ランチ用紙を印刷</a>
+        <a href="tegaki.html?print=dinner" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:10px 4px;border-radius:8px;background:var(--nd);color:#fff;font-weight:700;font-size:12px;text-decoration:none">🌙 ディナー用紙を印刷</a>
+      </div>
+      <button type="button" class="btn-save btn-green" style="font-size:13px;padding:12px;margin-bottom:0;display:block;width:100%;text-align:center;cursor:pointer" onclick="pickOcrPhoto('edit')">
         📷 撮影 / 写真を選ぶ
-        <input type="file" accept="image/*" style="display:none" onchange="startOcr(this,'edit')">
-      </label>
+      </button>
+      <input type="file" id="edit-ocr-file-input" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0" onchange="startOcr(this,'edit')">
       <div id="edit-ocr-status" style="font-size:12px;font-weight:700;color:var(--gd);line-height:1.7;margin-top:8px;min-height:18px"></div>
     </div>`;
   wrap.appendChild(ocrCard);
