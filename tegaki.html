@@ -83,8 +83,16 @@ body{font-family:'Zen Kaku Gothic New',sans-serif;background:#d8d4ca;color:#1a1a
   @page{size:A4 portrait;margin:0}
   body{background:#fff}
   .toolbar,.hint{display:none}
-  /* スマホ印刷は紙の端に余白が入るため、少し縮小して1枚に収める */
-  .sheet{margin:0 auto;box-shadow:none;page-break-after:always;height:297mm;overflow:hidden;zoom:.93}
+  /* スマホ印刷は紙の端に余白が入るため、印刷時は行の高さを詰めて1枚に収める */
+  .sheet{margin:0 auto;box-shadow:none;page-break-after:always;height:auto;min-height:0;overflow:visible;padding:6mm 10mm 4mm}
+  .foot{position:static;margin-top:2mm}
+  .p-lunch  .dish{height:17mm}
+  .p-dinner .dish{height:15.5mm}
+  .p-takeout .dish{height:14mm}
+  .p-takeout .rows{gap:1.4mm}
+  .p-lunch  .wc-line{height:8mm}
+  .p-dinner .wc-line{height:6.5mm}
+  .p-dinner .wc-line.wc-tall,.p-lunch .wc-line.wc-tall{height:11mm}
   .sheet:last-child{page-break-after:auto}
   body[data-only="lunch"]  .sheet:not(.p-lunch),
   body[data-only="dinner"] .sheet:not(.p-dinner),
