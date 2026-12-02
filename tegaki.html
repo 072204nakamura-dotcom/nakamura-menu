@@ -83,7 +83,8 @@ body{font-family:'Zen Kaku Gothic New',sans-serif;background:#d8d4ca;color:#1a1a
   @page{size:A4 portrait;margin:0}
   body{background:#fff}
   .toolbar,.hint{display:none}
-  .sheet{margin:0;box-shadow:none;page-break-after:always;height:297mm;overflow:hidden}
+  /* スマホ印刷は紙の端に余白が入るため、少し縮小して1枚に収める */
+  .sheet{margin:0 auto;box-shadow:none;page-break-after:always;height:297mm;overflow:hidden;zoom:.93}
   .sheet:last-child{page-break-after:auto}
   body[data-only="lunch"]  .sheet:not(.p-lunch),
   body[data-only="dinner"] .sheet:not(.p-dinner),
