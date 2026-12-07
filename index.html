@@ -819,7 +819,12 @@ function fillOcrMeat(meat, prefix){
       const el = document.getElementById(`${prefix}-m${mi+1}${sfx}`);
       if(el){ el.value = (val||'').trim(); autoResize(el); }
     };
-    set('nm', m.name); set('ig', m.ingredient); set('mt', m.method); set('sc', m.sauce);
+    set('nm', m.name); set('ig', m.ingredient); set('mt', m.method);
+    // アプリの肉料理カードにはトッピング欄がないため、ソース欄にまとめる
+    let scv = (m.sauce||'').trim();
+    const tpv = (m.topping||'').trim();
+    if(tpv) scv = scv ? scv + '／トッピング：' + tpv : 'トッピング：' + tpv;
+    set('sc', scv);
     if((m.name||'').trim() || (m.ingredient||'').trim()) n++;
   });
   return n;

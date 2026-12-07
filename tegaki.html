@@ -65,11 +65,21 @@ body{font-family:'Zen Kaku Gothic New',sans-serif;background:#d8d4ca;color:#1a1a
 .wc-line:last-child{border-bottom:none}
 .wc-line .lb{position:absolute;top:.8mm;left:1.5mm;font-size:6pt;font-weight:700;color:var(--label)}
 
+/* 肉料理セレクト（横1行形式・名前は印字済み） */
+.mrow{display:flex;border-top:.3mm solid var(--line)}
+.m-no{width:9mm;display:flex;align-items:center;justify-content:center;font-family:'Shippori Mincho B1',serif;font-size:11pt;font-weight:800;color:#fff;flex-shrink:0}
+.p-lunch .m-no{background:var(--green)}
+.p-dinner .m-no{background:var(--navy)}
+.m-name{width:22mm;display:flex;align-items:center;justify-content:center;font-family:'Shippori Mincho B1',serif;font-size:10.5pt;font-weight:800;background:#f2efe8;border-right:.3mm solid var(--line);flex-shrink:0;letter-spacing:.08em}
+.m-fields{flex:1;display:flex}
+.m-ig{width:34%}.m-mt{width:20%}.m-sc{width:26%}.m-tp{width:20%}
+.p-lunch .mrow,.p-dinner .mrow{height:13.5mm}
+
 .foot{position:absolute;left:10mm;right:10mm;bottom:5mm;display:flex;justify-content:space-between;font-size:6.5pt;color:#777;letter-spacing:.1em;border-top:.3mm solid #bbb;padding-top:1.5mm}
 
 /* 行の高さ */
-.p-lunch  .dish{height:21mm}
-.p-dinner .dish{height:18.5mm}
+.p-lunch  .dish{height:20mm}
+.p-dinner .dish{height:17.5mm}
 .p-takeout .dish{height:16.2mm}
 .p-lunch  .wc-line{height:8.5mm}
 .p-lunch .rows{gap:1.6mm}
@@ -86,9 +96,10 @@ body{font-family:'Zen Kaku Gothic New',sans-serif;background:#d8d4ca;color:#1a1a
   /* スマホ印刷は紙の端に余白が入るため、印刷時は行の高さを詰めて1枚に収める */
   .sheet{margin:0 auto;box-shadow:none;page-break-after:always;height:auto;min-height:0;overflow:visible;padding:6mm 10mm 4mm}
   .foot{position:static;margin-top:2mm}
-  .p-lunch  .dish{height:17mm}
-  .p-dinner .dish{height:15.5mm}
+  .p-lunch  .dish{height:16mm}
+  .p-dinner .dish{height:14.5mm}
   .p-takeout .dish{height:14mm}
+  .p-lunch .mrow,.p-dinner .mrow{height:11mm}
   .p-takeout .rows{gap:1.4mm}
   .p-lunch  .wc-line{height:8mm}
   .p-dinner .wc-line{height:6.5mm}
@@ -176,36 +187,18 @@ body{font-family:'Zen Kaku Gothic New',sans-serif;background:#d8d4ca;color:#1a1a
   </div>
   <div class="wide" style="margin-top:2mm">
     <div class="wide-hd">🥩 肉料理セレクト<span class="sub">4種類から選択</span></div>
-    <div class="wide-grid">
-      <div class="wide-col">
-        <div class="wc-hd">① 選択A</div>
-        <div class="wc-line wc-tall"><span class="lb">料理名</span></div>
-        <div class="wc-line wc-tall"><span class="lb">食材</span></div>
-        <div class="wc-line"><span class="lb">調理法</span></div>
-        <div class="wc-line"><span class="lb">ソース</span></div>
-      </div>
-      <div class="wide-col">
-        <div class="wc-hd">② 選択B</div>
-        <div class="wc-line wc-tall"><span class="lb">料理名</span></div>
-        <div class="wc-line wc-tall"><span class="lb">食材</span></div>
-        <div class="wc-line"><span class="lb">調理法</span></div>
-        <div class="wc-line"><span class="lb">ソース</span></div>
-      </div>
-      <div class="wide-col">
-        <div class="wc-hd">③ 選択C</div>
-        <div class="wc-line wc-tall"><span class="lb">料理名</span></div>
-        <div class="wc-line wc-tall"><span class="lb">食材</span></div>
-        <div class="wc-line"><span class="lb">調理法</span></div>
-        <div class="wc-line"><span class="lb">ソース</span></div>
-      </div>
-      <div class="wide-col">
-        <div class="wc-hd">④ 選択D</div>
-        <div class="wc-line wc-tall"><span class="lb">料理名</span></div>
-        <div class="wc-line wc-tall"><span class="lb">食材</span></div>
-        <div class="wc-line"><span class="lb">調理法</span></div>
-        <div class="wc-line"><span class="lb">ソース</span></div>
-      </div>
-    </div>
+    <div class="mrow"><div class="m-no">①</div><div class="m-name">お任せ</div><div class="m-fields">
+      <div class="cell m-ig"><span class="lb">食材</span></div><div class="cell m-mt"><span class="lb">調理法</span></div><div class="cell m-sc"><span class="lb">ソース</span></div><div class="cell m-tp"><span class="lb">トッピング</span></div>
+    </div></div>
+    <div class="mrow"><div class="m-no">②</div><div class="m-name">牛肉</div><div class="m-fields">
+      <div class="cell m-ig"><span class="lb">食材</span></div><div class="cell m-mt"><span class="lb">調理法</span></div><div class="cell m-sc"><span class="lb">ソース</span></div><div class="cell m-tp"><span class="lb">トッピング</span></div>
+    </div></div>
+    <div class="mrow"><div class="m-no">③</div><div class="m-name">ラム肉</div><div class="m-fields">
+      <div class="cell m-ig"><span class="lb">食材</span></div><div class="cell m-mt"><span class="lb">調理法</span></div><div class="cell m-sc"><span class="lb">ソース</span></div><div class="cell m-tp"><span class="lb">トッピング</span></div>
+    </div></div>
+    <div class="mrow"><div class="m-no">④</div><div class="m-name">近江鴨</div><div class="m-fields">
+      <div class="cell m-ig"><span class="lb">食材</span></div><div class="cell m-mt"><span class="lb">調理法</span></div><div class="cell m-sc"><span class="lb">ソース</span></div><div class="cell m-tp"><span class="lb">トッピング</span></div>
+    </div></div>
   </div>
   <div class="foot"><span>洋食だいにんぐ なかむら ／ 献立 手書き用紙【ランチ】</span><span>撮影のコツ：真上から・明るく・1枚ずつ</span></div>
 </section>
@@ -257,40 +250,18 @@ body{font-family:'Zen Kaku Gothic New',sans-serif;background:#d8d4ca;color:#1a1a
 
   <div class="wide">
     <div class="wide-hd">🥩 肉料理セレクト<span class="sub">4種類から選択</span></div>
-    <div class="wide-grid">
-      <div class="wide-col">
-        <div class="wc-hd">① 選択A</div>
-        <div class="wc-line wc-tall"><span class="lb">料理名</span></div>
-        <div class="wc-line wc-tall"><span class="lb">食材</span></div>
-        <div class="wc-line"><span class="lb">調理法</span></div>
-        <div class="wc-line"><span class="lb">ソース</span></div>
-        <div class="wc-line"><span class="lb">トッピング</span></div>
-      </div>
-      <div class="wide-col">
-        <div class="wc-hd">② 選択B</div>
-        <div class="wc-line wc-tall"><span class="lb">料理名</span></div>
-        <div class="wc-line wc-tall"><span class="lb">食材</span></div>
-        <div class="wc-line"><span class="lb">調理法</span></div>
-        <div class="wc-line"><span class="lb">ソース</span></div>
-        <div class="wc-line"><span class="lb">トッピング</span></div>
-      </div>
-      <div class="wide-col">
-        <div class="wc-hd">③ 選択C</div>
-        <div class="wc-line wc-tall"><span class="lb">料理名</span></div>
-        <div class="wc-line wc-tall"><span class="lb">食材</span></div>
-        <div class="wc-line"><span class="lb">調理法</span></div>
-        <div class="wc-line"><span class="lb">ソース</span></div>
-        <div class="wc-line"><span class="lb">トッピング</span></div>
-      </div>
-      <div class="wide-col">
-        <div class="wc-hd">④ 選択D</div>
-        <div class="wc-line wc-tall"><span class="lb">料理名</span></div>
-        <div class="wc-line wc-tall"><span class="lb">食材</span></div>
-        <div class="wc-line"><span class="lb">調理法</span></div>
-        <div class="wc-line"><span class="lb">ソース</span></div>
-        <div class="wc-line"><span class="lb">トッピング</span></div>
-      </div>
-    </div>
+    <div class="mrow"><div class="m-no">①</div><div class="m-name">お任せ</div><div class="m-fields">
+      <div class="cell m-ig"><span class="lb">食材</span></div><div class="cell m-mt"><span class="lb">調理法</span></div><div class="cell m-sc"><span class="lb">ソース</span></div><div class="cell m-tp"><span class="lb">トッピング</span></div>
+    </div></div>
+    <div class="mrow"><div class="m-no">②</div><div class="m-name">牛肉</div><div class="m-fields">
+      <div class="cell m-ig"><span class="lb">食材</span></div><div class="cell m-mt"><span class="lb">調理法</span></div><div class="cell m-sc"><span class="lb">ソース</span></div><div class="cell m-tp"><span class="lb">トッピング</span></div>
+    </div></div>
+    <div class="mrow"><div class="m-no">③</div><div class="m-name">ラム肉</div><div class="m-fields">
+      <div class="cell m-ig"><span class="lb">食材</span></div><div class="cell m-mt"><span class="lb">調理法</span></div><div class="cell m-sc"><span class="lb">ソース</span></div><div class="cell m-tp"><span class="lb">トッピング</span></div>
+    </div></div>
+    <div class="mrow"><div class="m-no">④</div><div class="m-name">近江鴨</div><div class="m-fields">
+      <div class="cell m-ig"><span class="lb">食材</span></div><div class="cell m-mt"><span class="lb">調理法</span></div><div class="cell m-sc"><span class="lb">ソース</span></div><div class="cell m-tp"><span class="lb">トッピング</span></div>
+    </div></div>
   </div>
   <div class="foot"><span>洋食だいにんぐ なかむら ／ 献立 手書き用紙【ディナー】</span><span>撮影のコツ：真上から・明るく・1枚ずつ</span></div>
 </section>
