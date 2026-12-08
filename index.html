@@ -1677,6 +1677,7 @@ function handleDrop(e){
 function handleFile(e){ const f=e.target.files[0]; if(f) processFile(f); }
 
 function processFile(file){
+  aiState.file=file;
   const reader=new FileReader();
   reader.onload=ev=>{
     aiState.b64=ev.target.result;
@@ -1702,38 +1703,42 @@ async function analyzeImage(){
   const isL=currentAiMode==='lunch';
   document.getElementById('ai-spinner').className='spinner'+(isL?'':' spinner-navy');
 
-  const sys=isL
-    ?`あなたは飲食店の献立メモを解析するAIです。ランチコース（1皿目：オードブル3点盛り、全7皿）の手書きメモを読み取り、JSONのみで返してください。コードブロック不要。
-{"type":"lunch","dishes":[{"num":1,"name":"オードブル盛り合わせ","isApp":true,"items":[{"point":"①","name":"","ingredient":"","method":"","sauce":""},{"point":"②","name":"","ingredient":"","method":"","sauce":""},{"point":"③","name":"","ingredient":"","method":"","sauce":""}]},{"num":2,"name":"","ingredient":"","method":"","sauce":"","garnish":"","topping":""}]}`
-    :`あなたは飲食店の献立メモを解析するAIです。ディナーコース（全8〜9皿）の手書きメモを読み取り、JSONのみで返してください。コードブロック不要。
-{"type":"dinner","dishes":[{"num":1,"name":"","ingredient":"","method":"","sauce":"","garnish":"","topping":""}]}`;
+  // 入力タブの📷と同じ仕組み（クラウド経由のAI読み取り）を使う
+  if(!aiState.file){
+    showErr('ai','写真をもう一度選び直してください。');
+    btn.disabled=false; btn.style.opacity='1'; loading.style.display='none';
+    return;
+  }
+  if(!GAS_URL){
+    showErr('ai','クラウドURLが未設定です。右上の「☁️ クラウド設定」から登録してください。');
+    btn.disabled=false; btn.style.opacity='1'; loading.style.display='none';
+    return;
+  }
 
-  try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:2000,
-        system:sys,
-        messages:[{role:'user',content:[
-          {type:'image',source:{type:'base64',media_type:aiState.mime,data:aiState.b64.split(',')[1]}},
-          {type:'text',text:'この献立メモを読み取ってJSONで返してください。'}
-        ]}]
-      })
-    });
-    const data=await res.json();
-    if(data.error) throw new Error(data.error.message);
-    const raw=data.content?.[0]?.text||'';
-    const parsed=JSON.parse(raw.replace(/```json?/g,'').replace(/```/g,'').trim());
-    aiState.result=parsed;
-    renderAiResult(parsed);
-  } catch(err){
-    showErr('ai',`読み取りエラー：${err.message}\n画像が鮮明かご確認ください。`);
-  } finally{
+  // 入力タブのモードを写真の種類（ランチ/ディナー）に合わせる
+  if(currentMode!==currentAiMode) setMode(currentAiMode);
+
+  const statusEl=document.getElementById('ocr-status');
+  statusEl.textContent='📷 画像を準備中…';
+  compressForOcr(aiState.file,(base64)=>{
+    const job='j'+Date.now();
+    try{
+      fetch(GAS_URL,{
+        method:'POST', mode:'no-cors',
+        headers:{ 'Content-Type':'text/plain' },
+        body: JSON.stringify({ action:'ocr', data:{ job: job, image: base64 } }),
+      });
+    }catch(e){}
+    statusEl.textContent='🤖 AIが読み取り中…（10〜30秒ほどかかります）';
+    pollOcr(job,'input',statusEl,0);
     btn.disabled=false; btn.style.opacity='1';
     loading.style.display='none';
-  }
+    // 結果は入力タブの各皿に入るので、入力タブへ移動して読み取り状況を見せる
+    const body=document.getElementById('ocr-body');
+    if(body && body.style.display==='none') toggleOcrBox('ocr');
+    switchTab('input');
+    if(statusEl.scrollIntoView) statusEl.scrollIntoView({behavior:'smooth',block:'center'});
+  });
 }
 
 function renderAiResult(data){
