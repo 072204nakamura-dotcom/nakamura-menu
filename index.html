@@ -1155,13 +1155,15 @@ let currentAiMode = 'lunch';
 
 // 皿の種類定義（皿番号ラベルなし）
 const lunchDishDefs=[
-  {type:'appetizer', key:'app',  label:'オードブル盛り合わせ', sub:'3点盛り'},
   {type:'normal',    key:'d1',   label:'料理'},
   {type:'normal',    key:'d2',   label:'料理'},
   {type:'normal',    key:'d3',   label:'料理'},
   {type:'normal',    key:'d4',   label:'料理'},
   {type:'normal',    key:'d5',   label:'料理'},
   {type:'normal',    key:'d6',   label:'料理'},
+  {type:'normal',    key:'d7',   label:'料理'},
+  {type:'normal',    key:'d8',   label:'料理'},
+  {type:'normal',    key:'d9',   label:'料理'},
   {type:'meat',      key:'meat', label:'肉料理セレクト', sub:'4種類から選択'},
 ];
 const dinnerDishDefs=[
@@ -2013,9 +2015,13 @@ function printOshinagaki(id){
   @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;700;800&display=swap');
   *{margin:0;padding:0;box-sizing:border-box}
   @page{size:A4 portrait;margin:0}
-  html,body{width:210mm;height:297mm;overflow:hidden;font-family:'Shippori Mincho B1',serif;}
+  html,body{width:210mm;font-family:'Shippori Mincho B1',serif;background:#fff}
+  .noprint{position:sticky;top:0;z-index:10;text-align:center;padding:10px;background:rgba(255,255,255,.92)}
+  .noprint button{font-family:inherit;font-weight:700;font-size:15px;padding:11px 28px;border-radius:999px;border:1.5px solid #8b4513;background:#8b4513;color:#fff}
+  @media print{.noprint{display:none}html,body{height:297mm;overflow:hidden}}
 </style>
 </head><body>
+  <div class="noprint"><button onclick="window.print()">🖨 印刷 / PDF保存</button></div>
   ${buildOshinagakiBlock(r, items, dateJP, 148)}
   <div style="width:210mm;height:1px;
     background:repeating-linear-gradient(to right,rgba(80,40,10,0.3) 0,rgba(80,40,10,0.3) 5px,transparent 5px,transparent 10px);
@@ -2028,21 +2034,7 @@ function printOshinagaki(id){
 <script>window.onload=function(){window.print()}<\/script>
 </body></html>`;
 
-  const oldF = document.getElementById('_oshinagaki_frame');
-  if(oldF) oldF.remove();
-  const iframe = document.createElement('iframe');
-  iframe.id = '_oshinagaki_frame';
-  iframe.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:none;z-index:9999;opacity:0;pointer-events:none';
-  document.body.appendChild(iframe);
-  iframe.onload = function(){
-    setTimeout(()=>{
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-      setTimeout(()=>iframe.remove(), 2500);
-    }, 700);
-  };
-  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
-  iframe.src = URL.createObjectURL(blob);
+  openPrintTab(html);
 }
 
 // ═══════════════════════════════════
@@ -2789,15 +2781,17 @@ function openPrintWindow(r){
   @page{size:A4 portrait;margin:0}
   html,body{
     width:210mm;
-    height:297mm;
     margin:0;
     padding:0;
     background:#f9f6f0;
     font-family:'Shippori Mincho B1',serif;
-    overflow:hidden;
   }
+  .noprint{position:sticky;top:0;z-index:10;text-align:center;padding:10px;background:rgba(249,246,240,.92)}
+  .noprint button{font-family:inherit;font-weight:700;font-size:15px;padding:11px 28px;border-radius:999px;border:1.5px solid #1c3b2a;background:#1c3b2a;color:#fff}
+  @media print{.noprint{display:none}html,body{height:297mm;overflow:hidden}}
 </style>
 </head><body>
+<div class="noprint"><button onclick="window.print()">🖨 印刷 / PDF保存</button></div>
 ${sheetHtml}
 <script>
   window.onload=function(){
@@ -2813,19 +2807,19 @@ ${sheetHtml}
 <\/script>
 </body></html>`;
 
-  const oldF = document.getElementById('_print_iframe');
-  if(oldF) oldF.remove();
+  openPrintTab(fullHtml);
+}
 
-  // iframeを画面外に置いて常駐させる（削除しない）
-  const iframe = document.createElement('iframe');
-  iframe.id = '_print_iframe';
-  iframe.style.cssText = 'position:fixed;top:-10000px;left:-10000px;width:210mm;height:297mm;border:none;z-index:-1;visibility:hidden';
-  document.body.appendChild(iframe);
-
-  // iframeはそのまま残す（次回印刷時に置き換える）
-  // 印刷後に閉じない → プレビューが消えなくなる
-  const blob = new Blob([fullHtml], {type:'text/html;charset=utf-8'});
-  iframe.src = URL.createObjectURL(blob);
+// 印刷ページを新しいタブで開く（iPhone対応：画面はスクロール可・上部に印刷ボタン）
+function openPrintTab(html){
+  const w = window.open('', '_blank');
+  if(!w){
+    alert('印刷ページを開けませんでした。ブラウザのポップアップ許可をご確認ください。');
+    return;
+  }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
 }
 
 // A4印刷用HTMLを生成（divのみ・同一ページ内に挿入）
