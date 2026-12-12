@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>献立管理システム | 洋食だいにんぐ なかむら</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;700;800&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;700;800&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&family=Yuji+Syuku&display=swap');
 
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 
@@ -1917,17 +1917,29 @@ function getOshinagakiData(id){
 
   // 料理リスト（前菜は1点ずつ・肉料理は各選択肢・通常皿）
   const items = [];
+  const meatItems = [];
   r.dishes.forEach(dish => {
     const isApp  = dish.isApp  || dish.key==='app'  || dish.name==='オードブル盛り合わせ';
     const isMeat = dish.isMeat || dish.key==='meat' || dish.name==='肉料理セレクト';
     if(isApp && dish.items){
       dish.items.forEach(it=>{ if(it.name) items.push({name:it.name, ing:it.ingredient||''}); });
     } else if(isMeat && dish.items){
-      dish.items.forEach(it=>{ if(it.name) items.push({name:it.name, ing:it.ingredient||''}); });
+      dish.items.forEach(it=>{ if(it.name) meatItems.push({name:it.name, ing:it.ingredient||''}); });
     } else {
       if(dish.name) items.push({name:dish.name, ing:dish.ingredient||''});
     }
   });
+  // 肉料理セレクトはデザートの前に入れる（コースの流れ順）。
+  // デザートかどうかは最後の3品の料理名で判定し、見つからなければ末尾に置く
+  if(meatItems.length){
+    const isDessert = s => /デザート|ドルチェ|甘味|スイーツ|ケーキ|アイス|ジェラート|シャーベット|ソルベ|プリン|ムース|タルト|パフェ|ティラミス|ブリュレ|バスク|シフォン|大福|ぜんざい|小菓子|コーヒー|珈琲|紅茶/.test(s||'');
+    let idx = -1;
+    for(let i = Math.max(0, items.length - 3); i < items.length; i++){
+      if(isDessert(items[i].name)){ idx = i; break; }
+    }
+    if(idx < 0) idx = items.length;
+    items.splice(idx, 0, ...meatItems);
+  }
 
   if(items.length === 0){
     alert('料理名が入力されていません。献立を編集してから再度お試しください。');
@@ -1947,46 +1959,43 @@ function buildOshinagakiBlock(r, items, dateJP, height){
 
   const rows = items.map((item, i) => `
     <div style="display:flex;align-items:baseline;padding:${rowPad}px 0;
-      ${i < items.length - 1 ? 'border-bottom:0.8px solid rgba(60,30,5,0.15);' : ''}">
-      <div style="font-family:'Shippori Mincho B1',serif;font-size:${namePt - 2}pt;font-weight:700;
-        color:#1a0c00;min-width:22px;letter-spacing:.05em;">${i + 1}.</div>
+      ${i < items.length - 1 ? 'border-bottom:0.8px solid rgba(0,0,0,0.15);' : ''}">
+      <div style="font-family:'Yuji Syuku','Shippori Mincho B1',serif;font-size:${namePt - 2}pt;
+        color:#111;min-width:22px;letter-spacing:.05em;">${i + 1}.</div>
       <div style="flex:1;min-width:0;">
         <div style="font-family:'Shippori Mincho B1',serif;font-size:${namePt}pt;font-weight:700;
-          color:#1a0c00;letter-spacing:.08em;line-height:1.3;">${item.name}</div>
+          color:#111;letter-spacing:.08em;line-height:1.3;">${item.name}</div>
         ${item.ing ? `
-        <div style="font-family:'Shippori Mincho B1',serif;font-size:${ingPt}pt;color:#3a2010;
+        <div style="font-family:'Shippori Mincho B1',serif;font-size:${ingPt}pt;color:#555;
           letter-spacing:.05em;line-height:1.4;margin-top:2px;">${item.ing}</div>` : ''}
       </div>
     </div>`).join('');
 
+  // 筆の町・熊野にちなんだ墨一色（モノクロ）の毛筆風デザイン。背景は白＝インク節約
   return `
   <div style="position:relative;width:210mm;height:${height}mm;overflow:hidden;
-    background:#f9f1dd;font-family:'Shippori Mincho B1',serif;">
-    <div class="osng-tex" style="position:absolute;inset:0;pointer-events:none;
-      background-image:
-        repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(139,101,60,0.03) 3px,rgba(139,101,60,0.03) 4px),
-        repeating-linear-gradient(90deg,transparent,transparent 3px,rgba(139,101,60,0.03) 3px,rgba(139,101,60,0.03) 4px);"></div>
+    background:#fff;font-family:'Shippori Mincho B1',serif;">
     <div style="position:absolute;top:5mm;left:5mm;right:5mm;bottom:5mm;
-      border:2px solid #5a3a1a;pointer-events:none;"></div>
+      border:1.5px solid #1a1a1a;pointer-events:none;"></div>
     <div style="position:absolute;top:6.5mm;left:6.5mm;right:6.5mm;bottom:6.5mm;
-      border:0.8px solid rgba(80,40,10,0.35);pointer-events:none;"></div>
+      border:0.8px solid rgba(0,0,0,0.35);pointer-events:none;"></div>
     <div style="position:absolute;top:9mm;left:10mm;right:10mm;
       display:flex;justify-content:space-between;align-items:flex-end;
-      padding-bottom:5mm;border-bottom:1.5px solid rgba(60,30,5,0.4);">
+      padding-bottom:5mm;border-bottom:1.5px solid rgba(0,0,0,0.5);">
       <div>
-        <div style="font-size:8pt;color:#5a3a1a;letter-spacing:.18em;margin-bottom:2px;">
+        <div style="font-family:'Yuji Syuku',serif;font-size:8.5pt;color:#333;letter-spacing:.18em;margin-bottom:2px;">
           洋食だいにんぐ なかむら
         </div>
-        <div style="font-size:18pt;font-weight:800;color:#1a0c00;letter-spacing:.2em;line-height:1;">
-          お 品 書 き
+        <div style="font-family:'Yuji Syuku',serif;font-size:21pt;font-weight:400;color:#111;letter-spacing:.22em;line-height:1;">
+          お品書き
         </div>
       </div>
       <div style="text-align:right;">
         ${r.customer ? `
-        <div style="font-size:11pt;font-weight:700;color:#1a0c00;letter-spacing:.1em;margin-bottom:3px;">
+        <div style="font-family:'Yuji Syuku',serif;font-size:11.5pt;color:#111;letter-spacing:.1em;margin-bottom:3px;">
           ${r.customer}　様
         </div>` : ''}
-        <div style="font-size:9pt;color:#3a2010;letter-spacing:.1em;">
+        <div style="font-size:9pt;color:#444;letter-spacing:.1em;">
           ${dateJP}
         </div>
       </div>
@@ -1995,7 +2004,7 @@ function buildOshinagakiBlock(r, items, dateJP, height){
       ${rows}
     </div>
     <div style="position:absolute;bottom:7mm;left:50%;transform:translateX(-50%);
-      font-size:7pt;color:#5a3a1a;letter-spacing:.18em;white-space:nowrap;">
+      font-family:'Yuji Syuku',serif;font-size:7.5pt;color:#333;letter-spacing:.18em;white-space:nowrap;">
       旬の食材を丁寧に　ごゆるりとお召し上がりください
     </div>
   </div>`;
@@ -2012,22 +2021,21 @@ function printOshinagaki(id){
   const html = `<!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;700;800&family=Yuji+Syuku&display=swap');
   *{margin:0;padding:0;box-sizing:border-box}
   @page{size:A4 portrait;margin:0}
   html,body{width:210mm;font-family:'Shippori Mincho B1',serif;background:#fff}
   .noprint{position:sticky;top:0;z-index:10;text-align:center;padding:10px;background:rgba(255,255,255,.92)}
-  .noprint button{font-family:inherit;font-weight:700;font-size:15px;padding:11px 28px;border-radius:999px;border:1.5px solid #8b4513;background:#8b4513;color:#fff}
-  /* iPhoneの印刷はグラデーション背景を黒く描く不具合があるため、紙の質感は印刷時に外す */
-  @media print{.noprint{display:none}html,body{height:297mm;overflow:hidden}.osng-tex{display:none}}
+  .noprint button{font-family:inherit;font-weight:700;font-size:15px;padding:11px 28px;border-radius:999px;border:1.5px solid #1a1a1a;background:#1a1a1a;color:#fff}
+  @media print{.noprint{display:none}html,body{height:297mm;overflow:hidden}}
 </style>
 </head><body>
   <div class="noprint"><button onclick="window.print()">🖨 印刷 / PDF保存</button></div>
   ${buildOshinagakiBlock(r, items, dateJP, 148)}
-  <div style="width:210mm;height:0;border-top:1px dashed rgba(80,40,10,0.45);
+  <div style="width:210mm;height:0;border-top:1px dashed rgba(0,0,0,0.4);
     position:relative;">
     <span style="position:absolute;left:50%;transform:translateX(-50%);
-      font-size:6pt;color:rgba(80,40,10,0.4);letter-spacing:.15em;top:-7px;
+      font-size:6pt;color:rgba(0,0,0,0.45);letter-spacing:.15em;top:-7px;
       background:#fff;padding:0 4px;">✂ 切り取り</span>
   </div>
   ${buildOshinagakiBlock(r, items, dateJP, 148)}
@@ -2069,7 +2077,7 @@ function saveOshinagakiImage(id){
       html2canvas(target, {
         scale: 2,               // 高解像度（約1590×1120px）
         useCORS: true,
-        backgroundColor: '#fdf9f0',
+        backgroundColor: '#ffffff',
       }).then(canvas=>{
         canvas.toBlob(blob=>{
           const a = document.createElement('a');
