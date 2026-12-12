@@ -1961,8 +1961,8 @@ function buildOshinagakiBlock(r, items, dateJP, height){
 
   return `
   <div style="position:relative;width:210mm;height:${height}mm;overflow:hidden;
-    background:linear-gradient(160deg,#fdf9f0 0%,#f6edd8 60%,#fdf9f0 100%);font-family:'Shippori Mincho B1',serif;">
-    <div style="position:absolute;inset:0;pointer-events:none;
+    background:#f9f1dd;font-family:'Shippori Mincho B1',serif;">
+    <div class="osng-tex" style="position:absolute;inset:0;pointer-events:none;
       background-image:
         repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(139,101,60,0.03) 3px,rgba(139,101,60,0.03) 4px),
         repeating-linear-gradient(90deg,transparent,transparent 3px,rgba(139,101,60,0.03) 3px,rgba(139,101,60,0.03) 4px);"></div>
@@ -2018,13 +2018,13 @@ function printOshinagaki(id){
   html,body{width:210mm;font-family:'Shippori Mincho B1',serif;background:#fff}
   .noprint{position:sticky;top:0;z-index:10;text-align:center;padding:10px;background:rgba(255,255,255,.92)}
   .noprint button{font-family:inherit;font-weight:700;font-size:15px;padding:11px 28px;border-radius:999px;border:1.5px solid #8b4513;background:#8b4513;color:#fff}
-  @media print{.noprint{display:none}html,body{height:297mm;overflow:hidden}}
+  /* iPhoneの印刷はグラデーション背景を黒く描く不具合があるため、紙の質感は印刷時に外す */
+  @media print{.noprint{display:none}html,body{height:297mm;overflow:hidden}.osng-tex{display:none}}
 </style>
 </head><body>
   <div class="noprint"><button onclick="window.print()">🖨 印刷 / PDF保存</button></div>
   ${buildOshinagakiBlock(r, items, dateJP, 148)}
-  <div style="width:210mm;height:1px;
-    background:repeating-linear-gradient(to right,rgba(80,40,10,0.3) 0,rgba(80,40,10,0.3) 5px,transparent 5px,transparent 10px);
+  <div style="width:210mm;height:0;border-top:1px dashed rgba(80,40,10,0.45);
     position:relative;">
     <span style="position:absolute;left:50%;transform:translateX(-50%);
       font-size:6pt;color:rgba(80,40,10,0.4);letter-spacing:.15em;top:-7px;
@@ -2930,7 +2930,7 @@ function buildPrintHTML(r){
   const noteHtml = `<div style="flex-shrink:0;border:1pt solid ${borderC};border-radius:3pt;overflow:hidden;margin-top:1.5mm"><div style="background:#b89040;padding:1.2mm 3mm;font-size:7pt;font-weight:700;color:#fff;letter-spacing:.1em">📝 備考</div><div style="padding:1.5mm 3mm;font-size:8.5pt;color:#1a1a1a;min-height:7mm">${r.note||''}</div></div>`;
 
   return `<div style="position:fixed;top:0;left:0;width:210mm;height:297mm;overflow:hidden;background:#f9f6f0;z-index:9999;font-family:'Shippori Mincho B1',serif">
-  <div style="position:absolute;left:0;top:0;bottom:0;width:5mm;background:linear-gradient(180deg,${col},${colM})"></div>
+  <div style="position:absolute;left:0;top:0;bottom:0;width:5mm;background:${col}"></div>
   <div style="position:absolute;top:0;left:0;right:0;height:19mm;padding:4mm 8mm 3mm 12mm;background:${bg};border-bottom:2pt solid ${col};display:flex;align-items:flex-end;justify-content:space-between">
     <div>
       <div style="font-size:6.5pt;color:${colM};letter-spacing:.18em;margin-bottom:1mm">YOUSHOKU DINING NAKAMURA</div>
